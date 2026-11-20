@@ -12,6 +12,10 @@
 Lu C, Liu C, Qin G, Song G. "Mediterranean diet enhances endurance training adaptation through gut microbiota-derived short-chain fatty acids". *Frontiers in Nutrition* 2026; 13: 1795528.
 DOI: [10.3389/fnut.2026.1795528](https://doi.org/10.3389/fnut.2026.1795528) · Europe PMC: [PMC13057284](https://europepmc.org/article/PMC/PMC13057284)
 
+## Important
+
+Findings discussed in this README file are presented for informational purposes only. Nothing shown or expressed is intended to be an accusation of misconduct against any party, nor should be used in place of an independent investigation by responsible authorities. We believe the material included here is accurate; however, this material has not been independently verified, audited, or tested. We cannot and do not guarantee that it is error-free. Everything here is based on publicly available information, which may be incomplete or in error. Additional information, such as raw data or clarification by the authors, could affect the information presented and any concerns expressed. So far as we know, none of the authors involved in the production of this material have any financial conflicts of interest with the research or researchers discussed.
+
 ## Dataset
 
 A 12-week trial of a Mediterranean diet (MD, 27 analysed) against a control diet (28) in endurance athletes. The values are the dots of two vector figures in the article PDF (pages 9 and 11); there is no supplementary file.
@@ -164,6 +168,34 @@ This repository documents a reproducible numerical match and does not establish 
 - In the PDF, Figure 2B dots are filled circles drawn under an outline circle (the colour gives the group), and Figure 4 dots are black outline circles; the first 27 in each panel are the MD group.
 - The screen's replay kit (below) compares page coordinates with a float32-sized tolerance (about 1e-8), which a dot position cannot meet, so it reports 1 of 215 reproduced. This repository converts the dots to axis units and uses the tolerance above.
 
+<!-- rngdetect-kit:start -->
+## Generator details
+
+Every block the `rngdetect` screen matched in this paper, with the call that regenerates it.
+`rngdetect_replay_kit/` replays each block in a fresh session and checks it cell by cell against the
+published values (`published_values.csv` gives each value's sheet and cell). The kit is
+written automatically from the screen's fits and covers only those blocks; the sections above
+cover the rest of the reproduction.
+
+| block | where | Python (NumPy) | MATLAB / R | stream positions | values reproduced |
+|---|---|---|---|---|---|
+| F1B1 | https://pmc-oa-opendata.s3.amazonaws.com/PMC13057284.1/PMC13057284.1.pdf [page 11], x 'p11-fam3' | `matlab:normal`, seed 456, value = `186.13743105222753 + 12.79065290986857 * draw` | — | 54–81 | 0 of 28 |
+| F1B2 | https://pmc-oa-opendata.s3.amazonaws.com/PMC13057284.1/PMC13057284.1.pdf [page 11], x 'p11-fam6' | `matlab:normal`, seed 456, value = `371.37238230014185 + 13.578935879809755 * draw` | — | 164–191 | 0 of 27 |
+| F1B3 | https://pmc-oa-opendata.s3.amazonaws.com/PMC13057284.1/PMC13057284.1.pdf [page 11], x 'p11-fam3' | `matlab:normal`, seed 456, value = `221.9513749035382 + 23.02322609515638 * draw` | — | 0–26 | 0 of 26 |
+| F1B4 | https://pmc-oa-opendata.s3.amazonaws.com/PMC13057284.1/PMC13057284.1.pdf [page 11], x 'p11-fam6' | `matlab:normal`, seed 456, value = `406.28981589223616 + 23.278297659331507 * draw` | — | 110–136 | 0 of 27 |
+| F2B1 | https://pmc-oa-opendata.s3.amazonaws.com/PMC13057284.1/PMC13057284.1.pdf [page 9], x 'p9-fam2' | `matlab:normal`, seed 123, value = `404.82487769193796 + 22.65896944734397 * draw` | — | 54–81 | 0 of 27 |
+| F2B2 | https://pmc-oa-opendata.s3.amazonaws.com/PMC13057284.1/PMC13057284.1.pdf [page 9], x 'p9-fam4' | `matlab:normal`, seed 123, value = `411.2988379373642 + 21.040518497744085 * draw` | — | 164–191 | 1 of 27 |
+| F2B3 | https://pmc-oa-opendata.s3.amazonaws.com/PMC13057284.1/PMC13057284.1.pdf [page 9], x 'p9-fam2' | `matlab:normal`, seed 123, value = `408.0619742780839 + 24.277599162306014 * draw` | — | 0–26 | 0 of 27 |
+| F2B4 | https://pmc-oa-opendata.s3.amazonaws.com/PMC13057284.1/PMC13057284.1.pdf [page 9], x 'p9-fam4' | `matlab:normal`, seed 123, value = `461.4724648794176 + 17.80341016887107 * draw` | — | 110–136 | 0 of 26 |
+
+- **Stream positions** are 0-based draws after seeding. A block starting at position *k* takes
+  the values that follow the first *k* draws; the code draws through the block's last position
+  and keeps the block's slice (see `replay.py`).
+- **Consecutive blocks.** Blocks under one seed whose positions follow on from each other are
+  consistent with one run of the generator drawing them in order.
+- **Normal draws** count standard-normal values (NumPy's legacy polar method, generated in pairs).
+<!-- rngdetect-kit:end -->
+
 ## Files
 
 | file | contents |
@@ -174,6 +206,7 @@ This repository documents a reproducible numerical match and does not establish 
 | `replay.m`, `zig_randn_from_state.m`, `mt19937_seed*_state.txt` | the same recipe for MATLAB / GNU Octave |
 | `compare.csv` | published, generated, difference for every coordinate |
 | `checks.py`, `make_overlays.py`, `overlays/` | the supporting observations and the figure overlays |
+| `rngdetect_replay_kit/` | the `rngdetect` replay kit: `published_values.csv` (each matched value with its sheet and cell), `replay.py`, and the `compare.csv` they write |
 
 ## Run
 
@@ -183,6 +216,7 @@ python replay.py
 python checks.py
 octave --no-gui --quiet replay.m
 python make_overlays.py
+cd rngdetect_replay_kit && python replay.py
 ```
 
 `extract_figure_points.py` and `make_overlays.py` need the article PDF as `sources/10.3389--fnut.2026.1795528.pdf`.
